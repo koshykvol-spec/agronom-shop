@@ -209,13 +209,17 @@ async function renderProduct(context) {
   }
 
   let variantSelector = '';
+  // Групи фасовок: усі варіанти мають canonical на основний (найменший pid), щоб Google бачив одну сторінку на сорт.
+  let canonicalSlug = p.slug;
   if (p.group_id) {
     const sibs = (await env.DB.prepare(
-      `SELECT c.slug, c.variant_label, pr.price, pr.in_stock
+      `SELECT c.pid, c.slug, c.variant_label, pr.price, pr.in_stock
          FROM products pr JOIN product_content c ON c.pid=pr.pid
         WHERE c.group_id=? AND c.visible=1 ORDER BY pr.price`
     ).bind(p.group_id).all()).results || [];
     if (sibs.length > 1) {
+      const mainSib = sibs.reduce((m, x) => (x.slug && (!m || x.pid < m.pid) ? x : m), null);
+      if (mainSib) canonicalSlug = mainSib.slug;
       variantSelector = '<div style="margin:10px 0 6px"><div style="font-size:.85rem;color:#777;margin-bottom:6px">Фасовка <span style="color:#aaa">(ціна за варіант):</span></div><div style="display:flex;flex-wrap:wrap;gap:8px">'
         + sibs.map(s => {
             const cur = s.slug === p.slug, oos = s.in_stock === 0;
@@ -264,7 +268,8 @@ async function renderProduct(context) {
     : `${price} грн${weight ? ' <small>/кг</small>' : ''}`;
   const title = p.meta_title || (displayName + ' — ' + s_name + ', ' + s_city);
   const desc = (p.meta_desc || mdToPlain(p.annotation) || (displayName + '. Купити в інтернет-магазині ' + s_name + ', ' + s_city + '.')).slice(0, 300);
-  const canonical = origin + '/p/' + p.slug;
+  const canonical = origin + '/p/' + canonicalSlug;
+  const selfUrl = origin + '/p/' + p.slug;
   let catKey = '';
   try {
     const ck = await env.DB.prepare(`SELECT key FROM categories WHERE db_name=? LIMIT 1`).bind(p.category).first();
@@ -490,9 +495,9 @@ async function renderProduct(context) {
   bcItems.push({ '@type': 'ListItem', position: bcItems.length + 1, name: displayName, item: canonical });
   const breadcrumbLd = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: bcItems };
 
-  const shTg = 'https://t.me/share/url?url=' + encodeURIComponent(canonical) + '&text=' + encodeURIComponent(displayName);
-  const shVb = 'viber://forward?text=' + encodeURIComponent(displayName + ' — ' + canonical);
-  const shFb = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(canonical);
+  const shTg = 'https://t.me/share/url?url=' + encodeURIComponent(selfUrl) + '&text=' + encodeURIComponent(displayName);
+  const shVb = 'viber://forward?text=' + encodeURIComponent(displayName + ' — ' + selfUrl);
+  const shFb = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(selfUrl);
   const shareBlock = `<div style="position:relative;display:inline-block;margin:0 0 12px">
     <button type="button" id="share-btn" onclick="shareProduct(event)" aria-haspopup="true" style="display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #cfe3cf;color:var(--green);font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:18px;cursor:pointer">↗ Поділитися</button>
     <div id="share-menu" style="display:none;position:absolute;z-index:30;left:0;top:112%;background:#fff;border:1px solid #cfe3cf;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.14);padding:6px;min-width:200px">

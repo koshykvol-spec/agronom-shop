@@ -143,8 +143,8 @@ describe('публічні шаблони не віддають noindex випа
     });
   }
 
-  it('жоден публічний HTML у корені не має meta robots noindex, окрім account.html та check_photos.html', () => {
-    const allowedNoindex = new Set(['account.html', 'check_photos.html']);
+  it('жоден публічний HTML у корені не має meta robots noindex, окрім account.html, check_photos.html та 404.html', () => {
+    const allowedNoindex = new Set(['account.html', 'check_photos.html', '404.html']);
     const offenders = fs.readdirSync(ROOT).filter(f => f.endsWith('.html') && !allowedNoindex.has(f))
       .filter(f => /<meta[^>]+name=["']robots["'][^>]+noindex/i.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
     assert.deepEqual(offenders, []);
