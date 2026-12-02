@@ -72,7 +72,8 @@ if (!candidates.length) {
   process.exit(0);
 }
 
-const MAX_ATTEMPTS = 10;
+const MAX_FB_ATTEMPTS = 5;      // реальні спроби публікації у Facebook
+const MAX_PHOTO_CHECKS = 300;   // скільки товарів максимум перевірити на наявність фото
 // Помилки, після яких пробувати інший товар марно (токен, права, ліміти)
 const FATAL_CODES = new Set([4, 10, 17, 32, 102, 190, 200, 368]);
 
@@ -81,16 +82,17 @@ async function downloadPhoto(url) {
   const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; agronom-fb-poster)' } });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const type = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
-  if (!['image/jpeg', 'image/png'].includes(type)) throw new Error(`невірний content-type: ${type || 'порожній'}`);
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(type)) throw new Error(`невірний content-type: ${type || 'порожній'}`);
   const buf = Buffer.from(await res.arrayBuffer());
   if (buf.length < 2000) throw new Error(`фото завмале (${buf.length} байт)`);
   return { buf, type };
 }
 
-let attempts = 0;
+let photoChecks = 0;
+let fbAttempts = 0;
 for (const candidate of candidates) {
-  if (attempts >= MAX_ATTEMPTS) break;
-  attempts++;
+  if (fbAttempts >= MAX_FB_ATTEMPTS || photoChecks >= MAX_PHOTO_CHECKS) break;
+  photoChecks++;
 
   const pid = skuToPid[candidate.sku];
   const annotation = pidToAnnotation[pid];
@@ -116,8 +118,9 @@ for (const candidate of candidates) {
     continue;
   }
 
+  fbAttempts++;
   const form = new FormData();
-  form.append('source', new Blob([photo.buf], { type: photo.type }), photo.type === 'image/png' ? 'photo.png' : 'photo.jpg');
+  form.append('source', new Blob([photo.buf], { type: photo.type }), ({ 'image/png': 'photo.png', 'image/webp': 'photo.webp' })[photo.type] || 'photo.jpg');
   form.append('caption', caption);
   form.append('access_token', PAGE_TOKEN);
 
@@ -135,5 +138,5 @@ for (const candidate of candidates) {
   if (FATAL_CODES.has(postResult?.error?.code)) process.exit(1);
 }
 
-console.error(`Не вдалося опублікувати жоден товар за ${attempts} спроб`);
+console.error(`Не вдалося опублікувати жоден товар (перевірено фото: ${photoChecks}, спроб у Facebook: ${fbAttempts})`);
 process.exit(1);
