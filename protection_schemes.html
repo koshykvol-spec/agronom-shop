@@ -368,25 +368,26 @@
                 if (!schemesResp.ok) throw new Error('схеми захисту не знайдено');
                 protectionSchemes = await schemesResp.json();
 
-                const productsResp = await fetch('./products.json?v=' + SITE_VERSION);
-                if (!productsResp.ok) throw new Error('products.json не знайдено');
-                const rawProducts = await productsResp.json();
-
-                // img-map: кешуємо у sessionStorage
-                let imgs = {};
-                const cached = sessionStorage.getItem('agronom_img_map_v2');
-                if (cached) {
-                    imgs = JSON.parse(cached);
-                } else {
-                    const imgResp = await fetch('./img-map.json');
-                    if (imgResp.ok) {
-                        imgs = await imgResp.json();
-                        try { sessionStorage.setItem('agronom_img_map_v2', JSON.stringify(imgs)); } catch(e) {}
+                // Каталог з D1 (/api/products: актуальні ціни, наявність, slug і фото з R2).
+                // Фолбек — статичний products.json (без фото: актуальні шляхи фото є лише в D1).
+                let rawProducts = null;
+                try {
+                    const apiResp = await fetch('/api/products?v=' + SITE_VERSION);
+                    if (apiResp.ok) {
+                        const data = await apiResp.json();
+                        if (Array.isArray(data) && data.length) rawProducts = data;
                     }
+                } catch (eApi) {
+                    if (DEBUG) console.warn('API недоступне, фолбек на products.json:', eApi.message);
+                }
+                if (!rawProducts) {
+                    const productsResp = await fetch('./products.json?v=' + SITE_VERSION);
+                    if (!productsResp.ok) throw new Error('товари не знайдено');
+                    rawProducts = await productsResp.json();
                 }
 
                 products = rawProducts.map(function(p) {
-                    return Object.assign({}, p, { img: imgs[p.n] || p.img || '' });
+                    return Object.assign({}, p, { img: p.img || '' });
                 });
                 window.allProducts = products; // глобально для dpInit та searchPreparat
 
