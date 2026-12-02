@@ -15,7 +15,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - run: npm install node-fetch
       - run: node post-to-facebook.js
         env:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}

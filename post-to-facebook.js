@@ -1,5 +1,4 @@
 import fs from 'fs';
-import fetch from 'node-fetch';
 
 const PAGE_ID = process.env.FB_PAGE_ID;
 const PAGE_TOKEN = process.env.FB_PAGE_TOKEN;
@@ -49,7 +48,7 @@ let skippedMismatch = 0;
 
 // Товар в наявності, з фото, сторінкою на сайті і готовою анотацією, що збігається з назвою,
 // якого ще не публікували
-const candidate = products.find(p => {
+const candidates = products.filter(p => {
   if (!p.inStock || posted.includes(p.sku) || !imgMap[p.n]) return false;
   if (!skuToSlug[p.sku]) { skippedNoSlug++; return false; }
   const pid = skuToPid[p.sku];
@@ -66,41 +65,75 @@ if (skippedNoSlug || skippedMismatch) {
   console.log(`Пропущено: без сторінки на сайті — ${skippedNoSlug}, анотація не про цей товар — ${skippedMismatch}`);
 }
 
-if (!candidate) {
+if (!candidates.length) {
   console.log('Усі товари вже опубліковані — скидаю лог і починаю заново');
   posted = [];
   fs.writeFileSync('./posted-log.json', JSON.stringify(posted, null, 2));
   process.exit(0);
 }
 
-const pid = skuToPid[candidate.sku];
-const annotation = pidToAnnotation[pid];
-const productUrl = `https://agronom.pp.ua/p/${skuToSlug[candidate.sku]}`;
-const caption = `${annotation}\n\n💰 Ціна: ${candidate.p} грн\n🛒 Купити: ${productUrl}`;
+const MAX_ATTEMPTS = 10;
+// Помилки, після яких пробувати інший товар марно (токен, права, ліміти)
+const FATAL_CODES = new Set([4, 10, 17, 32, 102, 190, 200, 368]);
 
-const photoPath = imgMap[candidate.n];
-const photoUrl = `https://agronom.pp.ua/${photoPath.split('/').map(encodeURIComponent).join('/')}`;
-
-// Пробний запуск: DRY_RUN=1 лише показує допис, нічого не публікує і не змінює лог
-if (process.env.DRY_RUN) {
-  console.log('--- DRY RUN: нічого не опубліковано ---');
-  console.log(caption);
-  console.log('Фото:', photoUrl);
-  process.exit(0);
+// Завантажуємо фото самі і перевіряємо, що це справді зображення
+async function downloadPhoto(url) {
+  const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; agronom-fb-poster)' } });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const type = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  if (!['image/jpeg', 'image/png'].includes(type)) throw new Error(`невірний content-type: ${type || 'порожній'}`);
+  const buf = Buffer.from(await res.arrayBuffer());
+  if (buf.length < 2000) throw new Error(`фото завмале (${buf.length} байт)`);
+  return { buf, type };
 }
 
-const postRes = await fetch(`https://graph.facebook.com/v26.0/${PAGE_ID}/photos`, {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ url: photoUrl, caption, access_token: PAGE_TOKEN }),
-});
-const postResult = await postRes.json();
+let attempts = 0;
+for (const candidate of candidates) {
+  if (attempts >= MAX_ATTEMPTS) break;
+  attempts++;
 
-if (postResult.id) {
-  posted.push(candidate.sku);
-  fs.writeFileSync('./posted-log.json', JSON.stringify(posted, null, 2));
-  console.log('Опубліковано:', candidate.n, '| фото:', photoUrl, '| посилання:', productUrl);
-} else {
-  console.error('Помилка публікації:', postResult);
-  process.exit(1);
+  const pid = skuToPid[candidate.sku];
+  const annotation = pidToAnnotation[pid];
+  const productUrl = `https://agronom.pp.ua/p/${skuToSlug[candidate.sku]}`;
+  const caption = `${annotation}\n\n💰 Ціна: ${candidate.p} грн\n🛒 Купити: ${productUrl}`;
+
+  const photoPath = imgMap[candidate.n];
+  const photoUrl = `https://agronom.pp.ua/${photoPath.split('/').map(encodeURIComponent).join('/')}`;
+
+  // Пробний запуск: DRY_RUN=1 лише показує допис, нічого не публікує і не змінює лог
+  if (process.env.DRY_RUN) {
+    console.log('--- DRY RUN: нічого не опубліковано ---');
+    console.log(caption);
+    console.log('Фото:', photoUrl);
+    process.exit(0);
+  }
+
+  let photo;
+  try {
+    photo = await downloadPhoto(photoUrl);
+  } catch (e) {
+    console.warn(`Пропущено (фото недоступне: ${e.message}):`, candidate.sku, '|', candidate.n, '|', photoUrl);
+    continue;
+  }
+
+  const form = new FormData();
+  form.append('source', new Blob([photo.buf], { type: photo.type }), photo.type === 'image/png' ? 'photo.png' : 'photo.jpg');
+  form.append('caption', caption);
+  form.append('access_token', PAGE_TOKEN);
+
+  const postRes = await fetch(`https://graph.facebook.com/v26.0/${PAGE_ID}/photos`, { method: 'POST', body: form });
+  const postResult = await postRes.json();
+
+  if (postResult.id) {
+    posted.push(candidate.sku);
+    fs.writeFileSync('./posted-log.json', JSON.stringify(posted, null, 2));
+    console.log('Опубліковано:', candidate.n, '| фото:', photoUrl, '| посилання:', productUrl);
+    process.exit(0);
+  }
+
+  console.error('Помилка публікації:', candidate.sku, '|', candidate.n, '|', JSON.stringify(postResult));
+  if (FATAL_CODES.has(postResult?.error?.code)) process.exit(1);
 }
+
+console.error(`Не вдалося опублікувати жоден товар за ${attempts} спроб`);
+process.exit(1);
