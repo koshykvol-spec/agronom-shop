@@ -30,6 +30,50 @@ for (const r of annotRaw[0].results) {
 // sku -> slug сторінки товару на сайті (генерується скриптом make-slug-map.mjs з бази D1)
 const skuToSlug = readJsonStripBom('./db/slug_map.json');
 
+// Фото беремо з бази сайту (D1, таблиця product_images → ключі R2), а не зі застарілого
+// img-map.json: адмінка при заміні фото кладе нове під новий ключ up/... і видаляє старий файл.
+// Для кожного кандидата — один запит за індексом по pid (1–2 прочитані рядки), щоб не палити
+// ліміт читання рядків D1. Потрібні CF_ACCOUNT_ID і CF_API_TOKEN (токен із правом читання D1).
+// Якщо їх нема — запасний варіант img-map.json.
+const D1_DATABASE_ID = 'b5d676d5-53a5-4b81-8888-4c77a967cf32';
+const CF_ACCOUNT_ID = process.env.CF_ACCOUNT_ID;
+const CF_API_TOKEN = process.env.CF_API_TOKEN;
+const USE_D1 = Boolean(CF_ACCOUNT_ID && CF_API_TOKEN);
+if (!USE_D1) console.warn('CF_ACCOUNT_ID/CF_API_TOKEN не задані — беру фото з img-map.json (може бути застарілим)');
+
+const photoCache = new Map();
+
+// шлях (ключ R2) головного фото товару; null — фото нема
+async function photoPathFor(p) {
+  if (!USE_D1) return imgMap[p.n] || null;
+  const pid = skuToPid[p.sku];
+  if (!pid) return null;
+  if (photoCache.has(pid)) return photoCache.get(pid);
+  let path = null;
+  try {
+    const res = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/d1/database/${D1_DATABASE_ID}/query`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + CF_API_TOKEN },
+        body: JSON.stringify({
+          sql: 'SELECT path FROM product_images WHERE pid = ? ORDER BY sort, id LIMIT 1',
+          params: [pid],
+        }),
+      }
+    );
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(`HTTP ${res.status} ${JSON.stringify(data.errors || data).slice(0, 300)}`);
+    const row = data.result?.[0]?.results?.[0];
+    path = row?.path ? String(row.path).replace(/^\/+/, '') : null;
+  } catch (e) {
+    console.warn('D1: не вдалося прочитати фото, беру img-map.json:', e.message);
+    path = imgMap[p.n] || null;
+  }
+  photoCache.set(pid, path);
+  return path;
+}
+
 // Перевірка, що анотація справді про цей товар: хоча б половина «сортових» слів
 // з назви (після назви культури, до першої цифри чи дужки) має зустрічатися в тексті.
 // Порівнюємо за початком слова (5 літер), щоб не залежати від відмінка.
@@ -49,7 +93,7 @@ let skippedMismatch = 0;
 // Товар в наявності, з фото, сторінкою на сайті і готовою анотацією, що збігається з назвою,
 // якого ще не публікували
 const candidates = products.filter(p => {
-  if (!p.inStock || posted.includes(p.sku) || !imgMap[p.n]) return false;
+  if (!p.inStock || posted.includes(p.sku) || (!USE_D1 && !imgMap[p.n])) return false;
   if (!skuToSlug[p.sku]) { skippedNoSlug++; return false; }
   const pid = skuToPid[p.sku];
   if (!(pid && pidToAnnotation[pid])) return false;
@@ -99,7 +143,11 @@ for (const candidate of candidates) {
   const productUrl = `https://agronom.pp.ua/p/${skuToSlug[candidate.sku]}`;
   const caption = `${annotation}\n\n💰 Ціна: ${candidate.p} грн\n🛒 Купити: ${productUrl}`;
 
-  const photoPath = imgMap[candidate.n];
+  const photoPath = await photoPathFor(candidate);
+  if (!photoPath) {
+    console.warn('Пропущено (нема фото):', candidate.sku, '|', candidate.n);
+    continue;
+  }
   const photoUrl = `https://agronom.pp.ua/${photoPath.split('/').map(encodeURIComponent).join('/')}`;
 
   // Пробний запуск: DRY_RUN=1 лише показує допис, нічого не публікує і не змінює лог
