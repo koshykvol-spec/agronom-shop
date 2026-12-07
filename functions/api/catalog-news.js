@@ -2,13 +2,27 @@
 // Товари, створені імпортом 1С (/admin/import) за останні NEWS_DAYS днів: products.added_at, див. db/migrate_added_at.sql.
 // Показуємо лише видимі, в наявності й З ФОТО (картка без фото на головній виглядає зламаною).
 // Фасовки одного group_id — одна картка (як у каталозі).
+// Якщо підходящих товарів більше за NEWS_LIMIT, показуємо випадкові NEWS_LIMIT із них. Вибір детермінований за часовим слотом
+// (ROTATE_HOURS): усі відвідувачі протягом слоту бачать однаковий набір (кеш працює), а на початку наступного слоту набір змінюється.
 // Захист D1 (квота row reads): запит іде по частковому індексу idx_products_added і читає десятки рядків;
 // відповідь кешується в Cache API на 10 хв. Будь-яка помилка (зокрема міграцію ще не застосовано) → [], блок на головній просто ховається.
 
 const NEWS_DAYS = 45;     // скільки днів товар вважається новинкою
 const NEWS_LIMIT = 12;    // скільки карток віддаємо
-const FETCH_LIMIT = 60;   // запас на відсів (без фото / не в наявності / дублі фасовок)
+const ROTATE_HOURS = 6;   // як часто міняється випадковий набір (години)
+const POOL_LIMIT = 300;   // скільки свіжих товарів беремо в пул вибору (з запасом на відсів: без фото / не в наявності / дублі фасовок)
 const TTL = 600;
+
+// детермінований генератор (mulberry32): однакове зерно → однакова послідовність
+function rng(seed) {
+  let a = seed | 0;
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 const emptyJson = () => new Response('[]', {
   headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
@@ -40,19 +54,28 @@ export async function onRequestGet(context) {
         WHERE p.added_at IS NOT NULL AND p.added_at >= ? AND c.visible=1
         ORDER BY p.added_at DESC, p.pid
         LIMIT ?`
-    ).bind(since, FETCH_LIMIT).all();
+    ).bind(since, POOL_LIMIT).all();
 
-    out = [];
+    const pool = [];
     const seenGroups = new Set();
     for (const x of (r.results || [])) {
-      if (out.length >= NEWS_LIMIT) break;
       if (x.ins === 0 || !x.img || !x.slug) continue;
       if (x.gid) { if (seenGroups.has(x.gid)) continue; seenGroups.add(x.gid); }
       const sale = (x.sp != null && x.sp > 0 && x.sp < x.pr && (!x.su || x.su >= today)) ? x.sp : undefined;
       const o = { pid: x.pid, n: x.n, p: x.pr, c: x.cat, img: x.img, slug: x.slug, at: x.at };
       if (sale != null) o.sale = sale;
-      out.push(o);
+      pool.push(o);
     }
+
+    // більше за ліміт → випадкові NEWS_LIMIT (Фішер–Єйтс із зерном = номер часового слоту); менше → найновіші як є
+    if (pool.length > NEWS_LIMIT) {
+      const rnd = rng(Math.floor(nowSec / (ROTATE_HOURS * 3600)));
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(rnd() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+    }
+    out = pool.slice(0, NEWS_LIMIT);
   } catch (e) {
     return emptyJson();
   }
