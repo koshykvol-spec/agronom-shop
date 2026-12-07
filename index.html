@@ -11,7 +11,7 @@
     <meta property="og:description" content="Широкий асортимент: агрохімікати, імпортне та вітчизняне насіння, добрива, крапельний полив. Замовлення онлайн.">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="uk_UA">
-    <link rel="stylesheet" href="style.css?v=20261207b">
+    <link rel="stylesheet" href="style.css?v=20261207c">
     <link rel="stylesheet" href="/fonts.css" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="recipes.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="/fonts.css"><link rel="stylesheet" href="recipes.css"></noscript>
@@ -47,6 +47,21 @@
 <main id="main">
 <div class="container">
     <h1 class="page-h1">Інтернет-магазин агротоварів у м. Володимир</h1>
+
+    <!-- Анонс акції. Після завершення: впишіть останній день у data-until (YYYY-MM-DD) — банер сам зникне, або просто видаліть цей блок -->
+    <section id="promo-banner" class="promo-banner" data-until="" aria-labelledby="promo-title">
+        <div class="promo-head">
+            <span class="promo-badge">9-й рік поспіль</span>
+            <h2 id="promo-title" class="promo-title">🎄 Передріздвяний день знижок</h2>
+            <p class="promo-lead">Починаємо сезон вигідно разом з магазином «Агроном»</p>
+        </div>
+        <ul class="promo-list">
+            <li class="promo-item"><b class="promo-pct">−25%</b><span>на насіння вітчизняного виробника</span></li>
+            <li class="promo-item"><b class="promo-pct">−15%</b><span>на насіння зарубіжного виробника</span></li>
+            <li class="promo-item"><b class="promo-pct">−10%</b><span>на корми, товари для тварин та весь інший асортимент</span></li>
+        </ul>
+    </section>
+    <script>(function(){var b=document.getElementById('promo-banner');if(!b)return;var u=b.getAttribute('data-until');if(u&&new Date().toISOString().slice(0,10)>u)b.remove();})();</script>
     <label for="search" class="sr-only">Пошук товарів</label>
     <input type="text" id="search" class="search-box" placeholder="🔍 Назва препарату, культура, хвороба, бренд…" oninput="debouncedFilter()">
 
