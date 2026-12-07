@@ -170,7 +170,7 @@
 
     <div id="sub-cat-container" class="cat-scroll" style="display:none; padding-top: 0;"></div>
 
-    <div class="catalog-controls"><label>Сортування: <select id="sort-select" onchange="setSort(this.value)"><option value="default">За популярністю</option><option value="price-asc">Спочатку дешевші</option><option value="price-desc">Спочатку дорожчі</option><option value="name">За назвою</option></select></label> <label><input type="checkbox" id="instock-only" onchange="setInstock()"> Тільки в наявності</label> <label>На сторінці: <select id="page-size" onchange="setPageSize(this.value)"><option value="24">24</option><option value="48">48</option><option value="96">96</option><option value="200">200</option></select></label></div>
+    <div class="catalog-controls"><label>Сортування: <select id="sort-select" onchange="setSort(this.value)"><option value="default">За популярністю</option><option value="price-asc">Спочатку дешевші</option><option value="price-desc">Спочатку дорожчі</option><option value="name">За назвою</option></select></label> <label><input type="checkbox" id="instock-only" onchange="setInstock()" checked> Тільки в наявності</label> <label>На сторінці: <select id="page-size" onchange="setPageSize(this.value)"><option value="24">24</option><option value="48">48</option><option value="96">96</option><option value="200">200</option></select></label></div>
     <div id="grid" class="grid">
   <!-- skeleton: прибирається першим render() -->
   <div class="card skeleton"></div><div class="card skeleton"></div>
