@@ -317,3 +317,5 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     .promo-title { font-size: 1.2rem; }
     .promo-list { grid-template-columns: 1fr; gap: 8px; }
 }
+
+.promo-date { display: inline-block; margin-left: 6px; border: 1.5px solid #ffd27a; color: #ffd27a; border-radius: 6px; padding: 1px 9px; font-size: .78rem; font-weight: 800; letter-spacing: .3px; }
