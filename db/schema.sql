@@ -12,9 +12,11 @@ CREATE TABLE IF NOT EXISTS products (
   category   TEXT,
   brand      TEXT,
   in_stock   INTEGER NOT NULL DEFAULT 1,   -- 1/0
-  updated_at TEXT
+  updated_at TEXT,
+  added_at   INTEGER                       -- unix-час створення імпортом 1С (NULL = товар старіший за функцію «Новинки»); див. migrate_added_at.sql
 );
 CREATE INDEX IF NOT EXISTS idx_products_sku ON products(sku);
+CREATE INDEX IF NOT EXISTS idx_products_added ON products(added_at DESC) WHERE added_at IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_products_cat ON products(category);
 -- Для блоку «Схожі товари» (/p/[slug]): фільтр category + ORDER BY in_stock DESC, pid без сортування в пам'яті
 CREATE INDEX IF NOT EXISTS idx_products_cat_stock_pid ON products(category, in_stock DESC, pid);

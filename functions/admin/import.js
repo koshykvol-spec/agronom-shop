@@ -162,7 +162,15 @@ export async function onRequestPost(context) {
   // name_lower/sku_lower через normS (той самий фолдинг, що й у пошуку) — не plain toLowerCase!
   const Up = db.prepare(`UPDATE products SET name=?,price=?,category=?,brand=?,in_stock=?,updated_at=?,name_lower=? WHERE pid=?`);
   const ZeroMissing = db.prepare(`UPDATE products SET in_stock=0,updated_at=? WHERE pid=?`);
-  const InP = db.prepare(`INSERT INTO products(pid,sku,name,price,category,brand,in_stock,updated_at,name_lower,sku_lower) VALUES(?,?,?,?,?,?,?,?,?,?)`);
+  // added_at — дата появи товару для блоку «Новинки каталогу» на головній (db/migrate_added_at.sql).
+  // Ставиться ЛИШЕ новим товарам (INSERT); UPDATE/відновлення наявності її не чіпають.
+  // Якщо міграцію ще не застосовано — вставляємо як раніше, імпорт не ламається (порядок деплою неважливий).
+  let hasAdded = false;
+  try { hasAdded = ((await db.prepare(`PRAGMA table_info(products)`).all()).results || []).some(c => c.name === 'added_at'); } catch (e) {}
+  const nowTs = Math.floor(Date.now() / 1000);
+  const InP = hasAdded
+    ? db.prepare(`INSERT INTO products(pid,sku,name,price,category,brand,in_stock,updated_at,name_lower,sku_lower,added_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)`)
+    : db.prepare(`INSERT INTO products(pid,sku,name,price,category,brand,in_stock,updated_at,name_lower,sku_lower) VALUES(?,?,?,?,?,?,?,?,?,?)`);
   const InC = db.prepare(`INSERT INTO product_content(pid,slug,meta_title,visible) VALUES(?,?,?,1)`);
   const InI = db.prepare(`INSERT INTO product_images(pid,path,sort) VALUES(?,?,0)`);
   // Синхронізація FTS5-індексу пошуку (products_fts) — DELETE+INSERT на оновлення, INSERT на новий товар
@@ -207,7 +215,9 @@ export async function onRequestPost(context) {
       let base = slugify(r.n), slug = base, k = 2;
       while (slugs.has(slug)) slug = base + '-' + (k++);
       slugs.add(slug);
-      stmts.push(InP.bind(pid, r.sku, r.n, r.p, r.c, r.b, inStock, r.updated_at, nLower, normS(r.sku)));
+      stmts.push(hasAdded
+        ? InP.bind(pid, r.sku, r.n, r.p, r.c, r.b, inStock, r.updated_at, nLower, normS(r.sku), nowTs)
+        : InP.bind(pid, r.sku, r.n, r.p, r.c, r.b, inStock, r.updated_at, nLower, normS(r.sku)));
       stmts.push(InC.bind(pid, slug, r.n + ' — ' + _sName + ', ' + _sCity));
       stmts.push(FtsIns.bind(pid, nLower));
       if (r.img) stmts.push(InI.bind(pid, r.img));

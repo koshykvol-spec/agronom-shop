@@ -11,7 +11,7 @@
     <meta property="og:description" content="Широкий асортимент: агрохімікати, імпортне та вітчизняне насіння, добрива, крапельний полив. Замовлення онлайн.">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="uk_UA">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=20261207a">
     <link rel="stylesheet" href="/fonts.css" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="recipes.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="/fonts.css"><link rel="stylesheet" href="recipes.css"></noscript>
@@ -73,6 +73,12 @@
     <!-- Сезонний помічник: компактний CTA для нових, персональний блок для повернених -->
     <div id="seasonal-helper-container"></div>
 
+    <!-- Новинки каталогу: товари, додані імпортом 1С за останні дні (catalog-news.js; порожньо → блок схований) -->
+    <section id="catalog-news" class="news-block" aria-labelledby="catalog-news-title" hidden>
+        <h2 id="catalog-news-title" class="news-title">🆕 Новинки каталогу</h2>
+        <div class="news-row"></div>
+    </section>
+
     <div id="recipes-container"></div>
 
     <div class="catalog-controls"><label>Сортування: <select id="sort-select" onchange="setSort(this.value)"><option value="default">За популярністю</option><option value="price-asc">Спочатку дешевші</option><option value="price-desc">Спочатку дорожчі</option><option value="name">За назвою</option></select></label> <label><input type="checkbox" id="instock-only" onchange="setInstock()"> Тільки в наявності</label> <label>На сторінці: <select id="page-size" onchange="setPageSize(this.value)"><option value="24">24</option><option value="48">48</option><option value="96">96</option><option value="200">200</option></select></label></div>
@@ -116,6 +122,7 @@
   }).catch(function(){});
 })();
 </script>
+<script defer src="catalog-news.js?v=20261207a"></script>
 <script defer src="seasonal-helper.js"></script>
 <script defer src="seo-jsonld.js"></script>
 <script defer src="footer.js"></script>
