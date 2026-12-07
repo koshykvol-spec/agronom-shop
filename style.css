@@ -294,6 +294,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .news-card { flex: 0 0 168px; scroll-snap-align: start; padding: 12px; }
 .news-card .card-img-wrap { margin-bottom: 8px; }
 .news-card .price { margin-bottom: 10px; }
+/* мало карток — центруємо; багато — прокрутка від лівого краю (margin:auto не обрізає початок, на відміну від justify-content:center) */
+.news-card:first-child { margin-left: auto; }
+.news-card:last-child { margin-right: auto; }
 .news-btn { display: block; text-align: center; text-decoration: none; box-sizing: border-box; }
 .news-badge { position: absolute; top: 6px; left: 6px; z-index: 1; background: #ff7a00; color: #fff; border-radius: 6px; padding: 2px 7px; font-size: .62rem; font-weight: 800; text-transform: uppercase; letter-spacing: .4px; }
 @media (max-width: 480px) {
