@@ -1888,13 +1888,16 @@ function finalizeOrder() {
 var _ssActive = -1;            // активний пункт для клавіатури (-1 = жоден)
 function fmtPriceShort(v){ return (typeof v === 'number') ? ((Number.isInteger(v) ? v : v.toFixed(2)) + ' грн') : ''; }
 
-function computeSuggestions(qstr, limit){
+function computeSuggestions(qstr, limit, ignoreStock){
     var qtokens = normS(qstr).split(' ').filter(Boolean);
     if (!qtokens.length) return [];
+    // як грід: з галочкою «Тільки в наявності» товарів без наявності в підказках немає
+    var instockOnly = !ignoreStock && !!(document.getElementById('instock-only') && document.getElementById('instock-only').checked);
     var scored = [];
     for (var i = 0; i < products.length; i++){
         var p = products[i];
         if (currentCat !== 'Всі' && p.c !== currentCat) continue;   // у контексті поточної категорії (як грід)
+        if (instockOnly && p.inStock === false) continue;
         var sc = smartScore(p, qtokens);
         if (sc > 0) scored.push([sc, p]);
     }
@@ -1931,7 +1934,9 @@ function renderSuggest(qstr){
             + '<span class="ss-price">' + price + '</span></a>';
     }).join('');
     var allBtn = '<button type="button" class="ss-all">🔍 Усі результати для «' + escapeHTML(q) + '»</button>';
-    dd.innerHTML = (list.length ? rows : '<div class="ss-empty">Точних збігів немає</div>') + allBtn;
+    var emptyMsg = 'Точних збігів немає';
+    if (!list.length && computeSuggestions(q, 1, true).length) emptyMsg = 'У наявності збігів немає';   // є лише товари без наявності
+    dd.innerHTML = (list.length ? rows : '<div class="ss-empty">' + emptyMsg + '</div>') + allBtn;
     openSuggest();
     _ssActive = -1;
 }
