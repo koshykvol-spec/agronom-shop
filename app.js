@@ -313,6 +313,12 @@ function smartScore(p, qtokens){
     for (var i = 0; i < qtokens.length; i++){ var s = tokenScore(qtokens[i], p); if (s === 0) return 0; sum += s; }
     return sum;
 }
+// Найкращий бал серед гілок запиту «а | б | в» (одна гілка = звичайний smartScore)
+function scoreAny(p, alts){
+    var best = 0;
+    for (var i = 0; i < alts.length; i++){ var sc = smartScore(p, alts[i]); if (sc > best) best = sc; }
+    return best;
+}
 function debounce(fn, ms){ var t; return function(){ var args = arguments, ctx = this; clearTimeout(t); t = setTimeout(function(){ fn.apply(ctx, args); }, ms); }; }
 const debouncedFilter = debounce(function(){ currentPage = 1; applyFilters(); }, 250);
 
@@ -562,7 +568,11 @@ function quickSearch(query) {
 // 2. Основна функція фільтрації (Пошук + Категорія + Підкатегорія)
 function applyFilters() {
     const searchEl = document.getElementById('search');
-    const qtokens = normS(searchEl ? searchEl.value : '').split(' ').filter(Boolean);
+    // «а | б | в» — запит із альтернативами (кнопки «Популярні запити»): товар підходить, якщо збігається хоча б одна гілка.
+    // Звичайний запит без «|» — одна гілка, поведінка не змінилась.
+    const alts = String(searchEl ? searchEl.value : '').split('|')
+        .map(function(a){ return normS(a).split(' ').filter(Boolean); })
+        .filter(function(a){ return a.length; });
 
     const instockOnly = !!document.getElementById('instock-only')?.checked;
 
@@ -575,11 +585,11 @@ function applyFilters() {
     });
 
     let filtered;
-    if (qtokens.length) {
+    if (alts.length) {
         // Розумний пошук: скоринг + сортування за релевантністю
         filtered = [];
         for (let i = 0; i < base.length; i++) {
-            const sc = smartScore(base[i], qtokens);
+            const sc = scoreAny(base[i], alts);
             if (sc > 0) { base[i]._score = sc; filtered.push(base[i]); }
         }
         filtered.sort((a, b) => b._score - a._score || String(a.n).localeCompare(String(b.n), 'uk'));
@@ -595,7 +605,7 @@ function applyFilters() {
             const p = products[i];
             if (p.inStock !== false) continue;
             if (!((currentCat === 'Всі' || p.c === currentCat) && (currentSubCat === 'Всі' || p.b === currentSubCat))) continue;
-            if (qtokens.length && !(smartScore(p, qtokens) > 0)) continue;
+            if (alts.length && !(scoreAny(p, alts) > 0)) continue;
             hiddenOOS++;
         }
     }
@@ -604,8 +614,8 @@ function applyFilters() {
     // Логування пошукового запиту (для аналізу, що реально шукають клієнти) —
     // лише коли є реальний запит, окремий довший debounce, щоб не спамити при кожній клавіші.
     // Збіг серед товарів без наявності теж рахуємо як знайдений (товар у каталозі є).
-    if (qtokens.length) {
-        logSearchDebounced(qtokens.join(' '), filtered.length || hiddenOOS);
+    if (alts.length) {
+        logSearchDebounced(alts.map(function(a){ return a.join(' '); }).join(' | '), filtered.length || hiddenOOS);
     }
 
     // Категорії з підкатегоріями (з D1; CATS_WITH_SUB)
