@@ -598,12 +598,25 @@ function applyFilters() {
         filtered = sortProducts(base);
     }
 
-    render(filtered);
+    // Порожньо саме через галочку «Тільки в наявності»? Рахуємо збіги серед товарів без наявності
+    // (ті самі категорія/підкатегорія/пошуковий запит) і підказуємо, а не показуємо «Нічого не знайдено»
+    let hiddenOOS = 0;
+    if (!filtered.length && instockOnly) {
+        for (let i = 0; i < products.length; i++) {
+            const p = products[i];
+            if (p.inStock !== false) continue;
+            if (!((currentCat === 'Всі' || p.c === currentCat) && (currentSubCat === 'Всі' || p.b === currentSubCat))) continue;
+            if (qtokens.length && !(smartScore(p, qtokens) > 0)) continue;
+            hiddenOOS++;
+        }
+    }
+    if (hiddenOOS) renderOOSHint(hiddenOOS); else render(filtered);
 
     // Логування пошукового запиту (для аналізу, що реально шукають клієнти) —
-    // лише коли є реальний запит, окремий довший debounce, щоб не спамити при кожній клавіші
+    // лише коли є реальний запит, окремий довший debounce, щоб не спамити при кожній клавіші.
+    // Збіг серед товарів без наявності теж рахуємо як знайдений (товар у каталозі є).
     if (qtokens.length) {
-        logSearchDebounced(qtokens.join(' '), filtered.length);
+        logSearchDebounced(qtokens.join(' '), filtered.length || hiddenOOS);
     }
 
     // Категорії з підкатегоріями (з D1; CATS_WITH_SUB)
@@ -650,6 +663,32 @@ function renderSubCategories() {
 // 4. Функція зміни підкатегорії
 function setSubCat(sc) {
     currentSubCat = sc;
+    currentPage = 1;
+    applyFilters();
+}
+
+// Підказка, коли в наявності нічого немає, а серед товарів без наявності збіги є
+function renderOOSHint(n) {
+    const grid = document.getElementById('grid');
+    if (!grid) return;
+    renderedProducts = [];
+    grid.innerHTML = `<div style="
+        grid-column: 1/-1; text-align:center; padding: 40px 20px;
+        color: #888; font-size: 1rem; line-height: 1.6;
+    ">
+        <div style="font-size:2.5rem; margin-bottom:12px;">📦</div>
+        <div style="font-weight:600; margin-bottom:6px;">У наявності нічого не знайдено</div>
+        <div style="font-size:0.9rem;">Збігів серед товарів, яких зараз немає в наявності: ${n}</div>
+        <button type="button" class="btn" onclick="showOutOfStock()" style="margin-top:14px; width:auto; padding:10px 20px;">Показати й ті, що не в наявності</button>
+    </div>`;
+    const pagerEl = document.getElementById('catalog-pager');
+    if (pagerEl) pagerEl.innerHTML = '';
+}
+
+// Кнопка з підказки: зняти галочку «Тільки в наявності» і показати всі збіги
+function showOutOfStock() {
+    const cb = document.getElementById('instock-only');
+    if (cb) cb.checked = false;
     currentPage = 1;
     applyFilters();
 }
