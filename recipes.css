@@ -114,38 +114,22 @@
     margin-bottom: 15px;
 }
 
-.search-filters-toggle {
+/* Згортаний блок «Популярні запити» (<details>, стрілка як у «Схем захисту») */
+details.recipes-section.search > summary.search-filters-summary {
+    cursor: pointer;
+    list-style: none;
     display: flex;
+    justify-content: space-between;
     align-items: center;
     gap: 10px;
-    cursor: pointer;
-    margin-bottom: 12px;
-}
-
-.search-filters-toggle input[type="checkbox"] {
-    width: 18px;
-    height: 18px;
-    cursor: pointer;
-}
-
-.search-filters-toggle label {
+    padding: 8px 2px;
     font-weight: 600;
     color: #4a7a4a;
-    margin: 0;
-    cursor: pointer;
 }
-
-#search-filters-container {
-    max-height: 500px;
-    overflow: hidden;
-    transition: max-height 0.35s ease, opacity 0.25s ease;
-    opacity: 1;
-}
-
-#search-filters-container.collapsed {
-    max-height: 0;
-    opacity: 0;
-}
+details.recipes-section.search > summary.search-filters-summary::-webkit-details-marker { display: none; }
+details.recipes-section.search > summary.search-filters-summary::after { content: '▾'; font-size: 1rem; }
+details.recipes-section.search[open] > summary.search-filters-summary::after { content: '▴'; }
+details.recipes-section.search[open] > summary.search-filters-summary { margin-bottom: 8px; }
 
 .recipes-grid.search-grid {
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));

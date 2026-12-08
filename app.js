@@ -526,17 +526,12 @@ function renderRecipes() {
 
     // 2️⃣ ПОШУКОВІ ФІЛЬТРИ (сворачиваемі)
     if (searchItems.length) {
-        html += '<div class="recipes-section search">';
-        html += '<div class="search-filters-toggle">';
-        html += '<input type="checkbox" id="toggle-search-filters"'
-             + (expanded ? ' checked' : '')
-             + ' onchange="toggleSearchFilters()">';
-        html += '<label for="toggle-search-filters">🔍 Пошук товарів (' + searchItems.length + ')</label>';
-        html += '</div>';
-        html += '<div id="search-filters-container"' + (expanded ? '' : ' class="collapsed"') + '>';
+        // <details> зі стрілкою (як «Схеми захисту»): не схожий на фільтр-чекбокс; кнопки лишаються в DOM
+        html += '<details class="recipes-section search" id="search-filters-details"' + (expanded ? ' open' : '') + ' ontoggle="toggleSearchFilters()">';
+        html += '<summary class="search-filters-summary">🔍 Популярні запити (' + searchItems.length + ')</summary>';
         html += '<div class="recipes-grid search-grid">';
         searchItems.forEach(function(r) { html += searchBtn(r); });
-        html += '</div></div></div>';
+        html += '</div></details>';
     }
 
     html += '</div>';
@@ -544,16 +539,10 @@ function renderRecipes() {
 }
 
 function toggleSearchFilters() {
-    var checkbox = document.getElementById('toggle-search-filters');
-    var container = document.getElementById('search-filters-container');
-    if (!checkbox || !container) return;
-    searchFiltersExpanded = checkbox.checked;
-    if (searchFiltersExpanded) {
-        container.classList.remove('collapsed');
-    } else {
-        container.classList.add('collapsed');
-    }
-    localStorage.setItem('searchFiltersExpanded', searchFiltersExpanded);
+    var d = document.getElementById('search-filters-details');
+    if (!d) return;
+    searchFiltersExpanded = d.open;
+    try { localStorage.setItem('searchFiltersExpanded', searchFiltersExpanded); } catch (e) {}
 }
 
 function quickSearch(query) {
