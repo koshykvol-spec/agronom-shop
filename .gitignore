@@ -33,3 +33,4 @@ package-lock.json
 *.patch
 catalog.json
 slug_rows.json
+indexnow-sent.json
