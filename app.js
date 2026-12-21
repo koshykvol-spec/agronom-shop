@@ -625,6 +625,20 @@ function applyFilters() {
         const subContainer = document.getElementById('sub-cat-container');
         if (subContainer) subContainer.style.display = 'none';
     }
+
+    syncPageUrl();
+}
+
+// Номер сторінки в адресі (?page=N): працюють оновлення, «Назад» з товару та надіслані посилання.
+// Пишемо лише для вигляду, який відновлюється з адреси (без підкатегорії, іншого сортування чи пошуку поза ?q=).
+function syncPageUrl() {
+    if (!products.length) return;
+    const url = new URL(location.href);
+    const q = document.getElementById('search')?.value || '';
+    const restorable = currentSubCat === 'Всі' && currentSort === 'default' && q === (url.searchParams.get('q') || '');
+    if (restorable && currentPage > 1 && renderedProducts.length) url.searchParams.set('page', currentPage);
+    else url.searchParams.delete('page');
+    if (url.href !== location.href) history.replaceState(history.state, '', url);
 }
 
 // 3. Створення кнопок підкатегорій (Гербіциди, Фунгіциди і т.д.)
@@ -2042,13 +2056,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     updateCartUI();
     initPagination();           // виставити селектор розміру сторінки
     initSearchSuggest();        // автодоповнення пошуку (підказки під полем)
+    // Пошук ?q=... (для SearchAction Google + поширюваних посилань) і сторінка ?page=N з адреси
+    var _params = new URLSearchParams(location.search);
+    var _se = document.getElementById('search');
+    if (_params.get('q') && _se) _se.value = _params.get('q');
+    currentPage = parseInt(_params.get('page'), 10) || 1;
     applyFilters();
-    // Пошук через URL ?q=... (для SearchAction Google + поширюваних посилань на результати)
-    try {
-        var _q = new URLSearchParams(location.search).get('q');
-        var _se = document.getElementById('search');
-        if (_q && _se) { _se.value = _q; currentPage = 1; applyFilters(); }
-    } catch (e) {}
     // Стилі card-img тепер у style.css (блокуючий, до рендеру) → нуль CLS
     // Висота шапки → CSS-перемінна для sticky-пошуку під нею
     var navEl = document.querySelector('nav');
