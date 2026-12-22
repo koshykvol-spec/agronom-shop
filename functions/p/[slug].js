@@ -64,6 +64,18 @@ function mdToPlain(md) {
     .trim();
 }
 
+// <title> ≤ 70 символів (Bing Site Scan): додаємо суфікс лише якщо влізає, інакше — обрізаємо по слову з «…».
+function buildTitle(base, suffix) {
+  const MAX = 70;
+  const n = String(base == null ? '' : base).trim();
+  const full = n + suffix;
+  if (full.length <= MAX) return full;
+  if (n.length <= MAX) return n;
+  const cut = n.slice(0, MAX - 1);
+  const sp = cut.lastIndexOf(' ');
+  return (sp > 40 ? cut.slice(0, sp) : cut).replace(/[\s,;:.\-–—]+$/, '') + '…';
+}
+
 function hierCategory(raw) {
   const v = (raw && String(raw).trim()) ? String(raw).trim() : '';
   if (!v) return undefined;
@@ -212,11 +224,14 @@ async function renderProduct(context) {
   // Групи фасовок: усі варіанти мають canonical на основний (найменший pid), щоб Google бачив одну сторінку на сорт.
   let canonicalSlug = p.slug;
   if (p.group_id) {
-    const sibs = (await env.DB.prepare(
-      `SELECT c.pid, c.slug, c.variant_label, pr.price, pr.in_stock
-         FROM products pr JOIN product_content c ON c.pid=pr.pid
-        WHERE c.group_id=? AND c.visible=1 ORDER BY pr.price`
-    ).bind(p.group_id).all()).results || [];
+    let sibs = [];
+    try {
+      sibs = (await env.DB.prepare(
+        `SELECT c.pid, c.slug, c.variant_label, pr.price, pr.in_stock
+           FROM products pr JOIN product_content c ON c.pid=pr.pid
+          WHERE c.group_id=? AND c.visible=1 ORDER BY pr.price`
+      ).bind(p.group_id).all()).results || [];
+    } catch (e) {}
     if (sibs.length > 1) {
       const mainSib = sibs.reduce((m, x) => (x.slug && (!m || x.pid < m.pid) ? x : m), null);
       if (mainSib) canonicalSlug = mainSib.slug;
@@ -266,7 +281,7 @@ async function renderProduct(context) {
   const priceHtml = onSale
     ? `<span style="color:#999;text-decoration:line-through;font-size:1rem;font-weight:400;">${Number(p.price).toFixed(2)} грн</span> <span style="color:#c0392b;">${Number(p.sale_price).toFixed(2)} грн</span>${weight ? ' <small>/кг</small>' : ''} <span style="background:#ff7a00;color:#fff;border-radius:8px;padding:2px 9px;font-size:.72rem;font-weight:800;vertical-align:middle;white-space:nowrap;">🏷️ Акція${p.sale_until ? (' до ' + fmtD(p.sale_until)) : ''}</span>`
     : `${price} грн${weight ? ' <small>/кг</small>' : ''}`;
-  const title = p.meta_title || (displayName + ' — ' + s_name + ', ' + s_city);
+  const title = buildTitle(p.meta_title || displayName, ' — ' + s_name + ', ' + s_city);
   const desc = (p.meta_desc || mdToPlain(p.annotation) || (displayName + '. Купити в інтернет-магазині ' + s_name + ', ' + s_city + '.')).slice(0, 300);
   const canonical = origin + '/p/' + canonicalSlug;
   const selfUrl = origin + '/p/' + p.slug;
@@ -805,7 +820,7 @@ async function renderProduct(context) {
     ${revCount ? reviews.map(r => `<div class="p-review-card">
       <div>
         <span class="rc-author">${esc(r.name || 'Покупець')}</span>
-        <span class="rc-stars">${'★'.repeat(r.rating || 5)}${'☆'.repeat(5-(r.rating||5))}</span>
+        <span class="rc-stars">${'★'.repeat(Math.min(5, Math.max(1, Math.round(Number(r.rating)) || 5)))}${'☆'.repeat(5 - Math.min(5, Math.max(1, Math.round(Number(r.rating)) || 5)))}</span>
         <span class="rc-date">${esc(r.created_at || '')}</span>
       </div>
       <div class="rc-text">${esc(r.text)}</div>

@@ -116,7 +116,10 @@ async function renderCategory(context, key, page) {
   const from = (page - 1) * PAGE_SIZE + 1;
   const to = from + rows.length - 1;
   const canonical = `https://agronom.pp.ua${pageUrl(key, page)}`;
-  const title = `${base}: усі товари списком${page > 1 ? ` — сторінка ${page}` : ''} — Агроном, м. Володимир`;
+  const pgPart = page > 1 ? ` — сторінка ${page}` : '';
+  let title = `${base}: усі товари списком${pgPart} — Агроном, м. Володимир`;
+  if (title.length > 70) title = `${base}: усі товари${pgPart} — Агроном`;
+  if (title.length > 70) title = `${base}: усі товари${pgPart}`;
   const desc = `Повний список товарів розділу «${base}»: ${total} позицій із цінами та наявністю. Магазин Агроном, м. Володимир.${page > 1 ? ` Сторінка ${page} з ${pages}.` : ''}`;
 
   const items = rows.map(x => {
