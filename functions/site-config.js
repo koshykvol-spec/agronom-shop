@@ -43,7 +43,7 @@ const PUBLIC_KEYS = new Set([
   'name', 'network', 'fop', 'city', 'locality', 'region',
   'phoneDisplay', 'phoneIntl', 'viberPhone',
   'telegram', 'telegramChannel', 'googleClientId', 'tgLoginBotUsername',
-  'email', 'address', 'hours', 'np_placeholder',
+  'email', 'address', 'hours', 'np_placeholder', 'holiday_notice',
   'turnstile_sitekey',   // публічний site key Turnstile-віджета (НЕ turnstile_secret!)
   'ukrposhta_on',        // просто перемикач фічі, не секрет
   'ga4_id', 'clarity_id' // ID аналітики — публічні за своєю природою, і так видно в HTML

@@ -23,9 +23,10 @@ const SETTING_LABELS = {
   googleClientId:'Google Client ID (для кнопки "Увійти через Google", публічний, не секрет)',
   tgLoginBotUsername:'Username бота для Telegram Login (без @, напр. agronom_shop_bot)',
   address:'Основна адреса', hours:'Основні години',
-  np_placeholder:'Плейсхолдер «місто/відділення НП» у формі замовлення'
+  np_placeholder:'Плейсхолдер «місто/відділення НП» у формі замовлення',
+  holiday_notice:'Святкове оголошення (смуга над сайтом, один рядок; порожньо = ховати)'
 };
-const SETTING_ORDER = ['name','network','fop','city','locality','region','phoneDisplay','phoneIntl','viberPhone','telegram','telegramChannel','googleClientId','tgLoginBotUsername','email','address','hours','np_placeholder'];
+const SETTING_ORDER = ['name','network','fop','city','locality','region','phoneDisplay','phoneIntl','viberPhone','telegram','telegramChannel','googleClientId','tgLoginBotUsername','email','address','hours','np_placeholder','holiday_notice'];
 
 export async function onRequestGet(context){
   const db = context.env.DB;
