@@ -319,3 +319,26 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .promo-date { display: inline-block; margin-left: 6px; border: 1.5px solid #ffd27a; color: #ffd27a; border-radius: 6px; padding: 1px 9px; font-size: .78rem; font-weight: 800; letter-spacing: .3px; }
+
+/* Нова головна: пошук у центрі, каталог плитками, блок кормів */
+.home .home-hero { background: #eaf1e6; border-radius: 12px; padding: 28px 16px; margin-bottom: 18px; text-align: center; }
+.home .home-hero .page-h1 { font-size: clamp(1.35rem, 4.5vw, 2rem); margin: 0 auto 16px; max-width: 720px; }
+.home .home-hero .search-suggest-wrap, .home .home-hero > .search-box { display: block; max-width: 640px; margin: 0 auto; text-align: left; }
+.home .home-hero .search-box { background: #fff; border-radius: 8px; margin-bottom: 12px; }
+.home-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.home-btn { display: inline-block; padding: 12px 18px; border: 2px solid var(--green); border-radius: 8px; background: #fff; color: var(--green); font-weight: 800; text-decoration: none; }
+.home-btn-main { background: var(--green); color: #fff; }
+.home-h2 { font-family: 'Playfair Display', serif; font-size: 1.25rem; color: var(--green); margin: 0 0 10px; }
+.home #main-nav { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; padding: 0; margin-bottom: 20px; overflow: visible; min-height: 200px; }
+.home #main-nav .cat-btn { display: block; background: #fff; border: 1px solid #bfd3bb; border-radius: 10px; padding: 18px 12px; white-space: normal; text-align: center; color: #1f4a1f; text-transform: lowercase; }
+.home #main-nav .cat-btn::first-letter { text-transform: uppercase; }
+.home #main-nav .cat-btn:hover { border-color: var(--green); background: #f3f7f0; }
+.home #main-nav .cat-btn[href="/"] { display: none; }
+.home-pets { background: #f3f7f0; border-radius: 12px; padding: 18px 16px; margin: 6px 0 18px; text-align: center; }
+.home-chips { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0; margin: 0 0 14px; }
+.home-chips li { background: #cde8b5; color: #1f4a1f; border-radius: 20px; padding: 6px 14px; font-weight: 700; font-size: .9rem; }
+@media (max-width: 760px) {
+    .home .home-hero { padding: 18px 12px; }
+    .home #main-nav { grid-template-columns: 1fr 1fr; gap: 8px; min-height: 340px; }
+    .home #main-nav .cat-btn { padding: 14px 8px; font-size: .85rem; }
+}
