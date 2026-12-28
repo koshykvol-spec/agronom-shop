@@ -27,7 +27,7 @@ const assertWellFormed = (xml, root) => {
   assert.ok(!/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;)/.test(xml), 'неекранований & у XML');
 };
 const catsDB = keys => makeDB(sql => (sql.includes('FROM categories ORDER BY sort') ? keys.map(key => ({ key })) : []));
-const slugsDB = slugs => makeDB(sql => (sql.includes('FROM product_content WHERE visible=1 AND slug IS NOT NULL') ? slugs.map(slug => ({ slug })) : []));
+const slugsDB = slugs => makeDB(sql => (sql.includes('SELECT c.slug AS slug') ? slugs.map(slug => ({ slug })) : []));
 const call = (fn, path, env = {}, method = 'GET') => { const c = ctx(ORIGIN + path, { env, method }); return fn(c).then(async res => { await c.settled(); return res; }); };
 
 describe('sitemap.xml (індекс)', () => {

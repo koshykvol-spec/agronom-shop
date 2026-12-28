@@ -281,7 +281,7 @@ async function renderProduct(context) {
   const priceHtml = onSale
     ? `<span style="color:#999;text-decoration:line-through;font-size:1rem;font-weight:400;">${Number(p.price).toFixed(2)} грн</span> <span style="color:#c0392b;">${Number(p.sale_price).toFixed(2)} грн</span>${weight ? ' <small>/кг</small>' : ''} <span style="background:#ff7a00;color:#fff;border-radius:8px;padding:2px 9px;font-size:.72rem;font-weight:800;vertical-align:middle;white-space:nowrap;">🏷️ Акція${p.sale_until ? (' до ' + fmtD(p.sale_until)) : ''}</span>`
     : `${price} грн${weight ? ' <small>/кг</small>' : ''}`;
-  const title = buildTitle(p.meta_title || displayName, ' — ' + s_name + ', ' + s_city);
+  const title = buildTitle(p.meta_title || displayName, p.meta_title ? '' : ' — ' + s_name + ', ' + s_city);
   const desc = (p.meta_desc || mdToPlain(p.annotation) || (displayName + '. Купити в інтернет-магазині ' + s_name + ', ' + s_city + '.')).slice(0, 300);
   const canonical = origin + '/p/' + canonicalSlug;
   const selfUrl = origin + '/p/' + p.slug;

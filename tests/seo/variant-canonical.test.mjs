@@ -56,8 +56,8 @@ describe('sitemap-products: лише основні варіанти', () => {
     const c = ctx(`${ORIGIN}/sitemap-products.xml`, { env });
     const res = await sm(c); await c.settled();
     assert.equal(res.status, 200);
-    assert.match(seen, /MIN\(pid\)/);
-    assert.match(seen, /GROUP BY group_id/);
-    assert.match(seen, /FROM product_content WHERE visible=1 AND slug IS NOT NULL/);
+    assert.match(seen, /MIN\(pc\.pid\)/);
+    assert.match(seen, /GROUP BY pc\.group_id/);
+    assert.match(seen, /WHERE c\.visible=1 AND c\.slug IS NOT NULL/);
   });
 });
