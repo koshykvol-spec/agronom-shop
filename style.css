@@ -33,7 +33,7 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body { font-family: 'Nunito', sans-serif; background: var(--white); color: var(--text); padding-bottom: 80px; }
 
-nav { background: var(--green); padding: 1rem 1.5rem; position: sticky; top: 0; z-index: 100; color: white; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+header nav { background: var(--green); padding: 1rem 1.5rem; position: sticky; top: 0; z-index: 100; color: white; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
 .logo { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 900; text-decoration: none; color: white; }
 
 .container { max-width: 1200px; margin: 0 auto; padding: 15px; }
@@ -254,7 +254,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* Нижня панель навігації — лише мобільний */
 .bottom-nav { display: none; }
 @media (max-width: 768px) {
-    nav { padding: .6rem 1rem; }
+    header nav { padding: .6rem 1rem; }
     .search-box { position: sticky; top: var(--nav-h, 56px); z-index: 90; box-shadow: 0 3px 8px rgba(0,0,0,.07); }
     #cart-float { display: none !important; }   /* на мобільному кошик — у bottom-nav */
     body { padding-bottom: 66px; }

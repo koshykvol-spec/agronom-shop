@@ -157,7 +157,7 @@ async function renderCategory(context, key, page) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(canonical)}">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=20261228b">
 <script type="application/ld+json">${ld}</script>
 </head><body>
 <header><nav>

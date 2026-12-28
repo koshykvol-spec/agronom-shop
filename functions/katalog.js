@@ -126,7 +126,7 @@ async function renderKatalog(context) {
 <title>Повний каталог товарів — Агроном, м. Володимир</title>
 <meta name="description" content="Повний перелік усіх товарів магазину Агроном: агрохімікати, насіння, добрива, полив.">
 <link rel="canonical" href="https://agronom.pp.ua/katalog">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=20261228b">
 </head><body>
 <header><nav>
   <a href="/" class="logo">АГРОНОМ</a>
