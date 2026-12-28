@@ -547,7 +547,7 @@ async function renderProduct(context) {
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#2d6a2d">
 <link rel="stylesheet" href="/fonts.css">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=20261228b">
 <script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>
 <script type="application/ld+json">${JSON.stringify(breadcrumbLd).replace(/</g, '\\u003c')}</script>
 <style>

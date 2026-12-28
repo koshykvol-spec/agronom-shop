@@ -11,7 +11,7 @@
     <meta property="og:description" content="Широкий асортимент: агрохімікати, імпортне та вітчизняне насіння, добрива, крапельний полив. Замовлення онлайн.">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="uk_UA">
-    <link rel="stylesheet" href="style.css?v=20261207d">
+    <link rel="stylesheet" href="style.css?v=20261228b">
     <link rel="stylesheet" href="/fonts.css" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="recipes.css?v=20261208b" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="/fonts.css"><link rel="stylesheet" href="recipes.css?v=20261208b"></noscript>
@@ -48,8 +48,16 @@
 
 <main id="main">
 <div class="container">
+    <div class="home-hero">
     <h1 class="page-h1">Інтернет-магазин агротоварів у м. Володимир</h1>
+    <label for="search" class="sr-only">Пошук товарів</label>
+    <input type="text" id="search" class="search-box" placeholder="🔍 Назва препарату, культура, хвороба, бренд…" oninput="debouncedFilter()">
 
+      <div class="home-actions">
+        <a href="/protection_schemes" class="home-btn home-btn-main">Схеми захисту рослин</a>
+        <a href="/protection_schemes#diagnose-bar" class="home-btn">Визначити по фото</a>
+      </div>
+    </div>
     <!-- Анонс акції. Після завершення: впишіть останній день у data-until (YYYY-MM-DD) — банер сам зникне, або просто видаліть цей блок -->
     <section id="promo-banner" class="promo-banner" data-until="2026-12-22" aria-labelledby="promo-title">
         <div class="promo-head">
@@ -64,28 +72,8 @@
         </ul>
     </section>
     <script>(function(){var b=document.getElementById('promo-banner');if(!b)return;var u=b.getAttribute('data-until');if(u&&new Date().toISOString().slice(0,10)>u)b.remove();})();</script>
-    <label for="search" class="sr-only">Пошук товарів</label>
-    <input type="text" id="search" class="search-box" placeholder="🔍 Назва препарату, культура, хвороба, бренд…" oninput="debouncedFilter()">
-
-    <!-- CTA Порадник -->
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px;">
-      <a href="/protection_schemes" style="display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#1a3e1a,#2d6a2d);color:#fff;padding:14px 16px;border-radius:12px;text-decoration:none;box-shadow:0 2px 8px rgba(45,106,45,.3);">
-        <span style="font-size:2rem;flex-shrink:0;">🌿</span>
-        <div>
-          <div style="font-weight:800;font-size:.95rem;line-height:1.2;">Схеми захисту рослин</div>
-          <div style="font-size:.78rem;opacity:.85;margin-top:2px;">Хвороби, шкідники, бур'яни → препарати</div>
-        </div>
-      </a>
-      <!-- ТИМЧАСОВО ВІДКЛЮЧЕНО -->
-      <a href="/protection_schemes#diagnose-bar" style="display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#7a4e00,#b87000);color:#fff;padding:14px 16px;border-radius:12px;text-decoration:none;box-shadow:0 2px 8px rgba(180,120,0,.3);">
-        <span style="font-size:2rem;flex-shrink:0;">🔬</span>
-        <div>
-          <div style="font-weight:800;font-size:.95rem;line-height:1.2;">Визначити по фото</div>
-          <div style="font-size:.78rem;opacity:.85;margin-top:2px;">AI розпізнає хворобу та підбере препарат</div>
-        </div>
-      </a>
-    </div>
     <!-- Навігація категорій вище (перший екран веде до покупки) -->
+    <h2 class="home-h2">Каталог</h2>
     <div class="cat-scroll" id="main-nav"></div>
     <!-- Сезонний помічник: компактний CTA для нових, персональний блок для повернених -->
     <div id="seasonal-helper-container"></div>
@@ -94,6 +82,14 @@
     <section id="catalog-news" class="news-block" aria-labelledby="catalog-news-title" hidden>
         <h2 id="catalog-news-title" class="news-title">🆕 Новинки каталогу</h2>
         <div class="news-row"></div>
+    </section>
+
+    <section class="home-pets" aria-labelledby="home-pets-title">
+        <h2 id="home-pets-title" class="home-h2">Корми та товари для тварин</h2>
+        <ul class="home-chips">
+            <li>Коти</li><li>Собаки</li><li>Птиця та кролики</li><li>Свині та ВРХ</li><li>Гризуни</li><li>Акваріумні рибки та черепахи</li>
+        </ul>
+        <a href="/category?cat=animals" class="home-btn home-btn-main">Усі товари для тварин</a>
     </section>
 
     <div id="recipes-container"></div>
